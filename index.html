@@ -127,6 +127,129 @@ body:has(#task:not([hidden])) #hint{top:auto;bottom:40%;font-size:13px}
 .atWork #mirror{visibility:hidden}
 .atWork #task{top:calc(max(4%,env(safe-area-inset-top)) + 58px)}
 @media(min-height:601px){body.atWork #action{bottom:25%}}
+/* Driving controls stay at the edges. Secondary controls live in the menu. */
+body{--top:max(10px,env(safe-area-inset-top));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--mir:min(29vw,40dvh,315px)}
+#mirror{top:var(--top);width:var(--mir)}
+#bar{position:absolute;left:var(--left);top:var(--top);display:flex;gap:7px;align-items:center}
+#bar button,#quick button,#nav button{height:44px;min-height:0;padding:0 12px;font-size:14px;border-radius:15px}
+#bar #openMenu,#quick #camera,#quick #horn{width:45px;padding:0}
+#bar #openMenu{font-size:23px}
+#bar #townMode,#bar #dispatch{color:#143343;background:#ffcf69;width:auto}
+#nav{top:var(--top);right:var(--right)}
+#map{width:clamp(110px,19vmin,165px)}
+#quick{position:absolute;top:calc(var(--top) + 53px);left:var(--left);display:flex;gap:7px}
+#quick #camera svg{display:block}
+#camera span{display:none}
+#quick #siren{color:white;background:#963944}
+#quick #siren.on{color:#172d39;background:#ffce65}
+#scoreBox{font-size:14px;padding:2px 9px;gap:4px}
+#scoreBox span{font-size:20px}
+#settings{width:min(390px,94vw);padding:16px;border-radius:24px;border:1px solid #94bcc4;background:#102c3c;color:#fff;max-height:94dvh;touch-action:pan-y}
+#settings::backdrop{background:#071b2ba6}
+#settings *{touch-action:pan-y}
+#settingsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#settingsHead button{width:42px;height:42px;font-size:22px}
+#settings #trip{display:flex;font-size:14px;gap:9px;padding:0;background:none;box-shadow:none;border:0}
+#settings #dist{display:block;font-size:12px}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#options button{border-radius:13px;width:100%;display:flex;justify-content:center;align-items:center;gap:6px;height:54px;padding:0 3px;font-size:14px}
+#options button svg{width:23px;height:23px}
+#options #sound:after{content:'音声 ON'}
+#options #sound[aria-pressed=false]:after{content:'音声 OFF'}
+#options #weather:after{content:'雨'}
+#options #townMode{grid-column:1/-1}
+#task,.atWork #task{top:calc(var(--top) + var(--mir)/4 + 9px);font-size:13px;padding:4px 6px 4px 10px}
+#taskDir{font-size:19px}
+#taskDist{font-size:12px}
+#quitJob{width:32px;height:32px}
+body:not(.split) #keys,.split #keys{display:flex;gap:8px}
+#keys button,.split #keys button{font-size:11px;width:64px;height:58px;border-radius:15px}
+.split #keys{bottom:0;width:calc(clamp(128px,min(19vw,20dvh),186px) + 152px);justify-content:space-between;pointer-events:none}
+#keys button{pointer-events:auto}
+#keys button svg{width:25px;height:25px}
+#action{bottom:26%}
+body.atWork :is(footer,#quick,#bar,#nav,#glass){visibility:hidden}
+body.atWork #task{top:var(--top)}
+body.atWork #action{bottom:8%}
+#quick [hidden],#bar [hidden]{display:none}
+@media(max-width:700px),(max-height:540px){
+ #bar,#quick{gap:5px}
+ #bar button,#quick button,#bar #openMenu,#quick #camera,#quick #horn,#nav button{height:40px;font-size:12px;padding:0 8px;border-radius:13px}
+ #bar #openMenu{font-size:21px}
+ #bar #openMenu,#quick #camera,#quick #horn{width:40px;padding:0}
+ #quick{top:calc(var(--top) + 46px)}
+ #quick #horn svg{width:25px;height:25px}
+ #scoreBox{padding:3px 7px;font-size:12px}
+ #scoreBox span{font-size:16px}
+ #map{width:clamp(86px,24vmin,112px);border-radius:11px}
+ #keys button,.split #keys button{width:50px;height:46px;font-size:0;border-radius:14px}
+ .split #keys{width:240px}
+ #hint,body.chase #hint,body:has(#task:not([hidden])) #hint{font-size:12px;top:auto;bottom:34%;white-space:normal;width:max-content;max-width:74vw;text-align:center;padding:7px 10px;pointer-events:none}
+ #task:not([hidden]){gap:5px;font-size:12px}
+ #action{font-size:15px;padding:10px 14px}
+ footer{bottom:max(12px,env(safe-area-inset-bottom));left:var(--left);right:var(--right)}
+ #pad,.split #wheel{width:clamp(116px,33vw,144px)}
+ #pad{font-size:11px}
+ #pedals button,.split #pedals button{width:56px;font-size:12px;height:101px}
+ #pedals #gas{height:127px}
+ .split #pedals{gap:6px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body{--mir:min(39vw,185px)}
+ #mirror{top:calc(var(--top) + 47px);left:50%}
+ #quick{flex-direction:column;align-items:start}
+ #quick #siren{order:3;font-size:11px}
+ #bar{max-width:calc(100vw - 124px)}
+ #task:not([hidden]){top:calc(var(--top) + max(25vw, 50px + var(--mir)/4) + 6px);max-width:55vw}
+ #meter,.split #meter{width:clamp(86px,calc(100vw - 282px),123px);bottom:max(3px,env(safe-area-inset-bottom))}
+ .split #keys{bottom:139px;width:100%;justify-content:flex-end}
+ #action{bottom:max(214px,29%)}
+ #hint,body.chase #hint,body:has(#task:not([hidden])) #hint{bottom:38%}
+ #nav{right:7px}
+ #map{width:25vw}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #settings{width:min(560px,96vw);padding:10px}
+ #options{grid-template-columns:repeat(3,1fr)}
+ #options button{height:44px}
+ #task:not([hidden]){font-size:11px;max-width:34vw}
+ #meter,.split #meter{bottom:0;width:108px}
+ #pad,.split #wheel{width:118px}
+ #action{bottom:21%}
+ #bases button{padding:3px 12px}
+ #garage,#dispatchMenu{max-height:95dvh;touch-action:pan-y}
+ #dispatchMenu *{touch-action:pan-y}
+ #quick #siren{font-size:11px;padding:0 6px}
+ #hint,body.chase #hint,body:has(#task:not([hidden])) #hint{bottom:23%}
+}
+@media(max-width:620px) and (orientation:landscape){
+ .split #keys{width:210px}
+ #keys button,.split #keys button{width:42px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #quick #siren{font-size:0;width:40px;padding:0;display:flex;justify-content:center;align-items:center}
+ #quick #siren:not([hidden]):before{content:'🚨';font-size:21px}
+ #quick #siren[hidden]{display:none}
+ #task:not([hidden]){max-width:calc(100vw - 124px);font-size:12px;line-height:1.25;padding-left:7px;gap:3px}
+ #taskName{overflow-wrap:anywhere}
+ #taskDist{font-size:11px}
+ #action{bottom:34%}
+ .split #keys{bottom:135px}
+}
+@media(max-width:370px){
+ #pad,.split #wheel{width:101px}
+ #pedals #gas,.split #pedals button{width:47px;font-size:10px}
+ #meter,.split #meter{width:78px}
+ #bar{gap:3px}
+ #bar button{padding:0 5px}
+ #scoreBox{padding:2px 4px}
+ #keys button{width:46px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #quick #siren{font-size:0;width:40px;padding:0}
+ #quick #siren:not([hidden]):before{content:'🚨';font-size:20px}
+ #action{bottom:20%;padding:8px 10px}
+}
 </style>
 <canvas id="view"></canvas>
 <svg id="glass" viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="hood" x2="0" y2="1"><stop stop-color="#375867"/><stop offset="1" stop-color="#0b1c29"/></linearGradient></defs>
@@ -134,8 +257,8 @@ body:has(#task:not([hidden])) #hint{top:auto;bottom:40%;font-size:13px}
 <path id="w1" d="M455 528L300 501M82 496L405 504" />
 <path id="w2" d="M930 528L775 501M557 496L880 504"/></g>
 <path fill="url(#hood)" d="M0 504 Q500 462 1000 504V600H0Z"/><path fill="#0a1f2bf5" d="M0 522 Q500 480 1000 522V600H0Z"/></svg>
-<div id="mirror" aria-label="バックミラー"></div><header><div id="trip"><svg viewBox="0 0 36 30"><circle cx="18" cy="12" r="10" fill="#ffd377"/><path stroke="#8be4ee" stroke-width="3" fill="#183441" d="M0 17q5 -4 12 0t12 0t12 0v6q-5 -4 -12 0t-12 0t-12 0Z"/></svg>海風ドライブ<span id="dist">0.00 km</span></div>
-<button id="mode">ハンドルに切替</button><button id="sound" aria-label="音声"></button><button id="weather" aria-label="雨の切り替え"></button><button id="engine"></button></header>
+<div id="mirror" aria-label="バックミラー"></div><dialog id="settings" aria-label="メニュー"><div id="settingsHead"><div id="trip"><svg viewBox="0 0 36 30"><circle cx="18" cy="12" r="10" fill="#ffd377"/><path stroke="#8be4ee" stroke-width="3" fill="#183441" d="M0 17q5 -4 12 0t12 0t12 0v6q-5 -4 -12 0t-12 0t-12 0Z"/></svg>海風ドライブ<span id="dist">0.00 km</span></div>
+<button id="closeMenu" aria-label="とじる">×</button></div><div id="options"><button id="mode">ハンドルに切替</button><button id="sound" aria-label="音声"></button><button id="weather" aria-label="雨の切り替え"></button><button id="engine"></button></div></dialog><div id="bar"><button id="openMenu" aria-label="メニュー">☰</button></div><div id="quick"></div>
 <div id="hint">パッドを上に倒して出発</div>
 <div id="tools"><button id="townMode">街を散策</button><button id="camera" aria-label="視点切替" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M3 9H8L11 5H17L20 9H25V23H3ZM19 16A5 5 0 1 1 9 16A5 5 0 1 1 19 16"/></svg><span>視点切替</span></button></div>
 <div id="nav"><canvas id="map" hidden width="420" height="420"></canvas><button id="dispatch" hidden>🚨 しゅつどう</button><button id="backRoad">道路に戻る</button></div>
@@ -383,6 +506,22 @@ function updateTraffic(dt){
 }
 function icon(id,path,label=''){ $(id).innerHTML='<svg viewBox="0 0 28 28"><path d="'+path+'"/></svg>'+label}
 function active(id,b){$(id).classList.toggle('on',b);$(id).setAttribute('aria-pressed',b)}
+const settings=$('settings')
+$('bar').append($('townMode'),$('dispatch'),$('scoreBox'))
+$('quick').append($('camera'),$('horn'),$('siren'))
+$('options').append($('chooseCar'),$('backRoad'),$('light'),$('wipe'))
+$('tools').remove();$('fun').remove();$('cars').remove()
+$('openMenu').onclick=()=>{
+ reset();v=steer=0;reverse=false
+ settings.showModal()
+}
+$('closeMenu').onclick=()=>settings.close()
+settings.onclick=e=>{if(e.target===settings)settings.close()}
+for(const id of ['townMode','mode','backRoad','chooseCar']){
+ $(id).addEventListener('click',()=>settings.close(),true)
+}
+$('left').setAttribute('aria-label','左ウインカー')
+$('right').setAttribute('aria-label','右ウインカー')
 let vehicle=0,siren=false,sirenSince=0
 const names=['乗用車','パトカー','消防車','救急車']
 const signs=['🚙','🚓','🚒','🚑']
@@ -392,6 +531,7 @@ function sirenSwitch(on){
  sirenSince=performance.now()
  active('siren',siren)
  $('siren').textContent='🚨 サイレン '+(siren?'ON':'OFF')
+ $('siren').setAttribute('aria-label',$('siren').textContent)
 }
 $('siren').onclick=()=>sirenSwitch(!siren)
 $('chooseCar').onclick=()=>{
@@ -465,7 +605,7 @@ function initMotor(){
   const target=power?idle+(km*[0,144,91,64][gear]+load*380)*(vehicle===2?.68:1):170
   rpm+=(target-rpm)*(1-Math.exp(-dt*(shift?14:6)))
   const f=(rpm+18*sin(t*.008)+9*sin(t*.023))/30
-  const running=power&&!mute&&!garage.open&&!dispatchMenu.open
+  const running=power&&!mute&&!settings.open&&!garage.open&&!dispatchMenu.open
   function set(param,val,lag=.04){param.setTargetAtTime(val,a.currentTime,lag)}
   set(motor.oscillator.frequency,f)
   set(rumble.oscillator.frequency,f*.501)
@@ -474,7 +614,7 @@ function initMotor(){
   set(filter.frequency,320+rpm*.18+load*540)
   set(air.frequency,210+km*15+load*260)
   set(airLevel.gain,running?.015+load*.07+km*.0017:0)
-  const sec=(t-sirenSince)/1000,enabled=siren&&!mute&&!garage.open&&!dispatchMenu.open
+  const sec=(t-sirenSince)/1000,enabled=siren&&!mute&&!settings.open&&!garage.open&&!dispatchMenu.open
   const pitch=vehicle===3?(sec%1.22<.61?935:720):vehicle===2?555-215*cos(sec*2*PI/3.1):750-315*cos(sec*2*PI/2.05)
   set(call.oscillator.frequency,pitch,vehicle===3?.012:.045)
   set(call.volume.gain,enabled?.055:0)
@@ -494,7 +634,7 @@ function hint(t){clearTimeout(timer);$('hint').hidden=false;$('hint').textConten
 function refresh(){
 icon('engine','M14 2V13M8 6A10 10 0 1 0 20 6','エンジン '+(power?'ON':'OFF'));active('engine',power)
 icon('sound','M3 11H8L14 6V22L8 17H3Z '+(mute?'M18 11L25 18M25 11L18 18':'M18 10Q22 14 18 18M21 7Q28 14 21 21'))
-active('weather',rain);active('light',lights);active('wipe',wipers)
+$('sound').setAttribute('aria-pressed',!mute);active('weather',rain);active('light',lights);active('wipe',wipers)
 sky.material.uniforms.rain.value=rain?.86:0;scene.fog.color.set(rain?0x879fae:0xfff4dd);ambient.intensity=rain?.74:1.65;sun.intensity=rain?.38:2.15;lamp.visible=lights}
 icon('weather','M6 16A5 5 0 0 1 7 6A7 7 0 0 1 20 9A4 4 0 1 1 21 17H6M9 21L7 25M16 21L14 25M23 21L21 25')
 icon('left','M25 11H13V5L3 14L13 23V17H25Z','左ウインカー')
@@ -513,7 +653,7 @@ const pedals=new Map()
 $('mode').onclick=()=>{
  reset();split=!split;document.body.classList.toggle('split',split)
  $('mode').textContent=split?'パッドに切替':'ハンドルに切替'
- hint(split?'ブレーキ長押しでバック':'パッドを下に倒し続けるとバック')
+ if(!job)hint(split?'ブレーキ長押しでバック':'パッドを下に倒し続けるとバック')
 }
 function wheelPoint(e){
  let b=wheel.getBoundingClientRect()
@@ -537,12 +677,12 @@ for(let id of ['gas','brake']){
  let button=$(id)
  button.onpointerdown=e=>{
   button.setPointerCapture(e.pointerId);pedals.set(e.pointerId,id);active(id,true)
-  if(!power)hint('エンジンをONにしてください')
+  if(!power)hint('メニューでエンジンをONにしてね')
  }
  button.onlostpointercapture=e=>{pedals.delete(e.pointerId);active(id,[...pedals.values()].includes(id))}
 }
 function move(e){if(e.pointerId!==pointer)return;let b=pad.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,r=b.width*.31,m=Math.max(r,Math.hypot(x,y));ax=x/m;ay=-y/m;$('stick').style.transform='translate('+ax*r+'px,'+(-ay*r)+'px)'}
-pad.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;pad.setPointerCapture(pointer);move(e);if(!power)hint('エンジンをONにしてください')}
+pad.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;pad.setPointerCapture(pointer);move(e);if(!power)hint('メニューでエンジンをONにしてね')}
 pad.onpointermove=move
 function reset(){brakeHold=0;wheelFinger=null;pedals.clear();active('gas',false);active('brake',false);pointer=null;ax=ay=0;keys={};$('stick').style.transform=''}
 pad.onlostpointercapture=e=>{if(e.pointerId===pointer)reset()}
@@ -792,7 +932,7 @@ function dispatch(site){
  px=site.x;pz=site.z;heading=site.type?PI:0
  power=true;refresh()
  selectCar(site.type)
- changeObjective(0)
+ startJob()
  sirenSwitch(!!site.type)
  $('hint').hidden=true
 }
@@ -912,9 +1052,11 @@ $('townMode').onclick=()=>{
  inTown=!inTown;v=steer=0;reset();reverse=false
  village.visible=inTown;coastWorld.visible=!inTown
  $('map').hidden=$('dispatch').hidden=!inTown
+ if(inTown)$('options').append($('townMode'))
+ else $('bar').insertBefore($('townMode'),$('dispatch'))
  $('townMode').textContent=inTown?'海沿いに戻る':'街を散策'
  $('trip').childNodes[1].textContent=inTown?'里山散歩':'海風ドライブ'
- hint(inTown?'ハンドルを切って自由に散策できます':'海沿いのコースに戻りました')
+ $('hint').hidden=true
 }
 function signalPhase(id,axis){
  let t=(townTime+id*5+axis*12)%24
@@ -958,14 +1100,55 @@ function driveTown(dt){
  drawMap()
 }
 </script><script>
-// Targets are in town coordinates. The destination and the prop can be a few metres apart.
+// Shuffle each vehicle's four routes independently. The first destination
+// after a reshuffle must differ from the last one on the previous round.
+const hospital={x:-120,z:114,icon:'🏥',title:'病院へ もどろう',action:'🏥 おろす',done:'病院に とどいたよ！'}
 const jobs=[
- [{x:40,z:70,icon:'📦',title:'学校に おとどけ',action:'📦 にもつを わたす',done:'学校に とどいたよ！'}],
- [{x:-80,z:-72,icon:'🚧',title:'交差点の コーンをなおそう',action:'🚧 コーンを ならべる',done:'交差点が あんぜんになったよ！'}],
- [{x:82,z:-4,icon:'🔥',title:'小屋の 火をけそう',action:'💦 ほうすい！',done:'火が きえたよ！'}],
- [{x:-80,z:72,icon:'🧰',title:'救急バッグを むかえにいこう',action:'🧰 バッグを のせる'},
-  {x:-120,z:114,icon:'🏥',title:'病院に バッグをとどけよう',action:'🏥 バッグを わたす',done:'病院に とどいたよ！'}]
+ [
+  [{x:40,z:70,icon:'📦',title:'学校に おとどけ',action:'📦 にもつを わたす',done:'学校に とどいたよ！'}],
+  [{x:-40,z:144,icon:'🍎',title:'りんごを つもう',action:'🍎 りんごを のせる',pickup:true,next:'りんごを 学校へ！'},
+   {x:1,z:39,icon:'🏫',title:'給食の りんごを とどけよう',action:'🍎 りんごを わたす',done:'給食の じゅんびができたよ！'}],
+  [{x:120,z:0,icon:'🌷',title:'畑に 花をうえよう',action:'🌷 花をうえる',kind:'garden',done:'花が さいたよ！'}],
+  [{x:120,z:-109,icon:'🅿️',title:'北の 駐車場で洗車',action:'🫧 車をあらう',kind:'wash',done:'ピカピカになったよ！'}]
+ ],
+ [
+  [{x:-80,z:-72,icon:'🚧',title:'コーンを なおそう',action:'🚧 コーンを ならべる',done:'交差点が あんぜんになったよ！'}],
+  [{x:0,z:72,icon:'🚦',title:'学校前の 信号をなおそう',action:'🚦 信号をなおす',kind:'signal',done:'信号が ついたよ！'}],
+  [{x:-160,z:0,icon:'🔎',title:'おとしものを さがそう',action:'🧸 ぬいぐるみを ひろう',pickup:true,next:'警察署に とどけよう！'},
+   {x:-120,z:-102,icon:'🚓',title:'警察署へ もどろう',action:'🧸 あずける',done:'おとしものを とどけたよ！'}],
+  [{x:-40,z:-144,icon:'🚓',title:'北の道を パトロール',action:'🔍 みまわる',kind:'patrol',next:'次の 交差点へ！'},
+   {x:0,z:-72,icon:'🚓',title:'交差点を パトロール',action:'🔍 みまわる',kind:'patrol',done:'パトロール かんりょう！'}]
+ ],
+ [
+  [{x:82,z:-4,icon:'🔥',title:'小屋の 火をけそう',action:'💦 ほうすい！',fx:90.5,fz:-7,done:'火が きえたよ！'}],
+  [{x:-160,z:30,icon:'🌳',title:'木の 火をけそう',action:'💦 木に ほうすい！',fx:-172,fz:30,done:'木を まもったよ！'}],
+  [{x:120,z:144,icon:'🔥',title:'家の 火をけそう',action:'💦 家に ほうすい！',fx:120,fz:151,done:'おうちを まもったよ！'}],
+  [{x:120,z:-72,icon:'💧',title:'花だんに 水をあげよう',action:'💦 水をまく',kind:'garden',fx:120,fz:-65,done:'花が いっぱい さいたよ！'}]
+ ],
+ [
+  [{x:-80,z:72,icon:'🧰',title:'救急バッグを さがそう',action:'🧰 バッグを のせる',pickup:true,next:'バッグを 病院へ！'},hospital],
+  [{x:-120,z:36,icon:'🩹',title:'けがをした くまをお迎え',action:'🧸 くまを のせる',pickup:true,next:'くまを 病院へ！'},
+   {...hospital,action:'🧸 てあてする',done:'くまが 元気になったよ！'}],
+  [{x:40,z:72,icon:'💊',title:'学校へ おくすりを とどけよう',action:'💊 おくすりを わたす',done:'おくすりが とどいたよ！'}],
+  [{x:80,z:120,icon:'🧊',title:'冷たい氷を はこぼう',action:'🧊 氷をのせる',pickup:true,next:'氷を 消防署へ！'},
+   {x:40,z:-30,icon:'🚒',title:'消防署へ 氷をとどけよう',action:'🧊 氷をわたす',done:'みんな ひんやり！'}]
+ ]
 ]
+const queues=jobs.map(()=>[]),lastJob=jobs.map(()=>-1)
+let routeSteps
+function startJob(){
+ const pool=queues[vehicle]
+ if(!pool.length){
+  pool.push(...jobs[vehicle].keys())
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]
+  }
+  if(pool[0]===lastJob[vehicle])[pool[0],pool[1]]=[pool[1],pool[0]]
+ }
+ lastJob[vehicle]=pool.shift()
+ routeSteps=jobs[vehicle][lastJob[vehicle]]
+ changeObjective(0)
+}
 let job=null,stage=0,working=0,waterSound
 const props=new T.Group(),flames=new T.Group(),dropsGroup=new T.Group()
 village.add(props,flames,dropsGroup)
@@ -978,7 +1161,7 @@ village.add(shed)
 prop(shed,0,0xbe804e,94,1.5,-8,6,3,5)
 prop(shed,0,0x684336,94,3.2,-8,6.6,.42,5.6)
 prop(shed,0,0x5e382b,90.95,1.1,-8,.15,2.2,1.8)
-const fireX=90.5,fireZ=-7
+let fireX=90.5,fireZ=-7
 flames.position.set(fireX,0,fireZ)
 for(let i=0;i<16;i++){
  let a=i*2.4,r=1.9*Math.sqrt(i/16)
@@ -1020,11 +1203,83 @@ const ink=markerCanvas.getContext('2d'),markerTexture=new T.CanvasTexture(marker
 markerTexture.colorSpace=T.SRGBColorSpace
 const marker=new T.Sprite(new T.SpriteMaterial({map:markerTexture,depthWrite:false}))
 props.add(marker)
+const toys=new T.Group()
+props.add(toys)
+const specials={}
+function model(name){
+ const g=new T.Group();toys.add(g);specials[name]=g;return g
+}
+const teddy=model('bear')
+for(let s of [-1,1]){
+ prop(teddy,3,0xbd7443,s*.56,1.96,0,.31,.31,.33)
+ prop(teddy,3,0xba6e39,s*.65,.8,0,.32,.44,.29)
+ prop(teddy,3,0xe89753,s*.44,.24,.26,.35,.3,.4)
+}
+prop(teddy,3,0xcc7a42,0,.8,0,.65,.72,.54)
+prop(teddy,3,0xe89b59,0,1.56,0,.8,.72,.62)
+for(let s of [-1,1]){
+ prop(teddy,3,0xffdcaa,0,1.4,s*.55,.37,.26,.16)
+ prop(teddy,3,0x402519,0,1.5,s*.71,.11,.07,.06)
+ for(let u of [-1,1])prop(teddy,3,0x33211c,u*.26,1.71,s*.59,.067,.076,.07)
+}
+const fruit=model('apple')
+prop(fruit,3,0xe73125,0,.8,0,.85,.8,.85)
+prop(fruit,3,0x72c636,.27,1.63,0,.44,.15,.24).rotation.z=.4
+prop(fruit,0,0x974725,0,1.59,0,.1,.43,.11)
+const ice=model('ice')
+for(let i=0;i<3;i++)prop(ice,0,i===2?0xd1fbff:0x70d8ff,i===2?0:i-.5,i===2?1.35:.5,0,.91,.9,.9).rotation.y=.23
+const pills=model('medicine')
+prop(pills,2,0xfafafe,0,.86,0,.58,1.63,.58)
+prop(pills,2,0x4ba9bf,0,1.75,0,.61,.26,.61)
+prop(pills,2,0xf6b52e,0,.81,0,.59,.51,.59)
+const garden=model('garden')
+for(let i=-3;i<=3;i++){
+ const f=new T.Group();garden.add(f);f.position.x=i*1.28
+ prop(f,2,0x268551,0,.76,0,.07,1.5,.07)
+ for(let j=0;j<6;j++)prop(f,3,[0xff587a,0xffac2d,0xb475fa][(i+3)%3],.36*cos(j*PI/3),1.58+.36*sin(j*PI/3),0,.24,.24,.22)
+ prop(f,3,0xffea57,0,1.58,0,.29,.29,.32)
+}
+const wash=model('wash')
+for(let j=0;j<26;j++)prop(wash,3,j%2?0x67d5ff:0xffffff,0,0,0,.2,.2,.2,true).material.transparent=true
+const patrol=model('patrol')
+prop(patrol,0,0x2a4551,0,1.2,0,.14,2.4,.14)
+prop(patrol,3,0xffd746,0,2.6,0,.8,.8,.8,true)
+const taskModels=[['box','apple','garden','wash'],['cones','signal','bear','patrol'],['fire','fire','fire','garden'],['bag','bear','medicine','ice']]
+let currentModel
+function specialFrame(p){
+ const g=specials[currentModel]
+ if(currentModel==='signal'){
+  for(const sign of roadsign)if(sign.id===17&&p<.83)sign.m.material.color.setHex(0x324048)
+ }
+ if(!g)return
+ if(g===garden){
+  g.position.set(vehicle===2?fireX:job.x,.08,vehicle===2?fireZ:job.z-5)
+  g.children.forEach((f,i)=>f.scale.setScalar(.1+.9*Math.min(1,Math.max(0,p*1.6-i*.095))))
+ }else if(g===wash){
+  g.visible=!!working;g.position.set(px,0,pz)
+  g.children.forEach((b,i)=>{
+   const u=(p*2+i*.17)%1
+   b.position.set(1.7*cos(i*5),.4+u*3.2,2.3*sin(i*5));b.scale.setScalar(.1+.31*u);b.material.opacity=1-u*.8
+  })
+ }else if(g===patrol){
+  g.position.set(job.x,.09,job.z)
+  g.children[1].material.color.setHex(p>.45?0x39ee9a:0xffd746)
+ }else{
+  const k=job.pickup?1-p:p
+  g.visible=!!working||k===1
+  g.position.set(px+(job.x-px)*k,2*(1-k)+sin(k*PI)*2+.1,pz+(job.z-pz)*k)
+  if(g===teddy)g.rotation.y=Math.atan2(px-job.x,pz-job.z)
+ }
+}
 function changeObjective(step){
- stage=step;job=jobs[vehicle][step];working=0
- checkpoints.forEach((group,i)=>group.visible=i===vehicle)
- props.visible=true;flames.visible=vehicle===2
- if(flames.visible)flames.scale.setScalar(1)
+ stage=step;job=routeSteps[step];working=0
+ currentModel=taskModels[vehicle][lastJob[vehicle]]
+ checkpoints.forEach((group,i)=>group.visible=['box','cones','fire','bag'][i]===currentModel)
+ for(const [key,g] of Object.entries(specials))g.visible=key===currentModel
+ props.visible=true;flames.visible=currentModel==='fire'
+ if(vehicle===2){
+  fireX=job.fx;fireZ=job.fz;flames.position.set(fireX,0,fireZ);flames.scale.setScalar(1)
+ }
  ring.position.set(job.x,.124,job.z)
  $('task').hidden=false;$('action').hidden=true
  $('action').disabled=false;$('action').textContent=job.action
@@ -1091,10 +1346,11 @@ function missionCamera(){
  const dx=fx-px,dz=fz-pz,d=Math.hypot(dx,dz)
  const ux=d>.1?dx/d:1,uz=d>.1?dz/d:0
  const mx=(px+fx)/2,mz=(pz+fz)/2
- const dist=Math.max(10,(d+8)*1.04/Math.min(1.4,cam.aspect))
+ const dist=Math.max(10,(d+7)*.96/Math.min(1.2,cam.aspect))
  const side=vehicle===2?(ux<0?-1:1):1
- cam.position.set(mx-uz*dist*side-ux*4,7+dist*.28,mz+ux*dist*side-uz*4)
- cam.lookAt(mx,1.7,mz);sky.position.copy(cam.position)
+ const sideOffset=Math.min(8,dist*.58)*side
+ cam.position.set(mx-uz*sideOffset-ux*2,dist+3,mz+ux*sideOffset-uz*2)
+ cam.lookAt(mx,1.2,mz);sky.position.copy(cam.position)
 }
 function missionFrame(dt){
  if(!job)return
@@ -1120,14 +1376,15 @@ function missionFrame(dt){
   })
   if(working){updateWater(p);flames.scale.setScalar(Math.min(1,(1-p)*1.2))}
  }
- if(vehicle===1)cones.forEach((c,i)=>{
+ specialFrame(p)
+ if(currentModel==='cones')cones.forEach((c,i)=>{
   const k=Math.min(1,Math.max(0,p*2-i*.29))
   c.position.set(job.x-2.4+i*1.6,.1+.42*(1-k)+sin(k*PI),job.z-5*k)
   c.rotation.z=(1-k)*PI*.42
  })
- if(vehicle===0||vehicle===3){
+ if(currentModel==='box'||currentModel==='bag'){
   const item=vehicle===0?boxProp:bag
-  const k=vehicle===0||stage?p:1-p
+  const k=job.pickup?1-p:p
   item.visible=!!working||k===1
   item.position.set(px+(job.x-px)*k,2*(1-k)+sin(k*PI)*2+.1,pz+(job.z-pz)*k)
  }
@@ -1137,7 +1394,7 @@ function missionFrame(dt){
  if(p<1)return
  document.body.classList.remove("atWork")
  if(!job.done){
-  changeObjective(stage+1);sirenSwitch(true);hint('バッグを のせたよ！ 病院へいこう');return
+  const message=job.next;changeObjective(stage+1);sirenSwitch(vehicle>0);hint(message);return
  }
  const result=job.done
  cancelJob()
@@ -1447,7 +1704,7 @@ function loop(t){
 let dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t
 let y=keys.ArrowUp?1:keys.ArrowDown?-1:ay,x=keys.ArrowRight?1:keys.ArrowLeft?-1:ax
 if(split&&pedals.size)y=[...pedals.values()].includes('brake')?-1:1
-if(garage.open||dispatchMenu.open||working)x=y=0
+if(settings.open||garage.open||dispatchMenu.open||working)x=y=0
 driveSpeed(dt,y)
 if(v>0&&power&&$('hint').textContent.includes('出発'))$('hint').hidden=true
 steer=x
