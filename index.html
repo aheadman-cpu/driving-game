@@ -110,6 +110,23 @@ body.chase #hint{bottom:auto;top:calc(max(4%,env(safe-area-inset-top)) + 72px + 
 #bases strong{margin-left:auto;font-size:15px}
 #cancelDispatch{margin:14px auto 0;padding:11px 26px}
 @media(max-height:550px){#nav{gap:3px}#nav button{min-height:32px;padding:5px;font-size:12px}#dispatchMenu{padding:8px}#bases span{font-size:26px}#bases button{padding:4px 10px}}
+#task,#action{position:absolute;left:50%;translate:-50%;z-index:2}
+#task{top:calc(max(4%,env(safe-area-inset-top)) + 70px + min(8.5vw,11dvh,97.5px));background:#102e40ed;color:white;border-radius:16px;padding:5px 7px 5px 13px;text-align:center;border:1px solid #ffffff6e;max-width:45vw}
+#task:not([hidden]){display:flex;align-items:center;gap:9px}
+#taskDir{font-size:24px;color:#ffdb59;display:block}
+#taskDist{font-size:13px;color:#ffdb59}
+#quitJob{width:34px;height:34px;font-size:21px}
+#action{bottom:29%;background:#ffdc66;color:#102e40;padding:13px 24px;font-size:20px;border:3px solid white;white-space:nowrap}
+#action[hidden]{display:none}
+#action:disabled{background:#bef2fc;opacity:1}
+#bases button{min-height:64px}
+#bases button:last-child{background:#59678e}
+body:has(#task:not([hidden])) #hint{top:auto;bottom:40%;font-size:13px}
+@media(max-height:600px){#bases button{min-height:44px;padding:3px 10px}#bases{gap:5px}#action{bottom:31%;font-size:16px;padding:9px}}
+@media(max-width:650px){#task{font-size:12px;max-width:55vw;top:34%;gap:3px}#action{bottom:38%;font-size:16px;padding:9px 12px}}
+.atWork #mirror{visibility:hidden}
+.atWork #task{top:calc(max(4%,env(safe-area-inset-top)) + 58px)}
+@media(min-height:601px){body.atWork #action{bottom:25%}}
 </style>
 <canvas id="view"></canvas>
 <svg id="glass" viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="hood" x2="0" y2="1"><stop stop-color="#375867"/><stop offset="1" stop-color="#0b1c29"/></linearGradient></defs>
@@ -126,6 +143,7 @@ body.chase #hint{bottom:auto;top:calc(max(4%,env(safe-area-inset-top)) + 72px + 
 <div id="cars"><button id="chooseCar">🚙 車をえらぶ ▾</button><button id="siren" hidden>🚨 サイレン OFF</button></div>
 <dialog id="garage" aria-labelledby="garageTitle"><h2 id="garageTitle">どの車にのる？</h2><div id="fleet"></div><button id="dismiss">とじる</button></dialog>
 <dialog id="dispatchMenu" aria-labelledby="dispatchTitle"><h2 id="dispatchTitle">どこから しゅつどうする？</h2><div id="bases"></div><button id="cancelDispatch">とじる</button></dialog>
+<div id="task" hidden><span id="taskDir">↑</span><div><div id="taskName"></div><div id="taskDist"></div></div><button id="quitJob" aria-label="ミッションをやめる">×</button></div><button id="action" hidden></button>
 <footer><div id="wheel" aria-label="ハンドル"><svg viewBox="0 0 200 200">
 <circle cx="100" cy="100" r="89" fill="none" stroke="#bccbd0" stroke-width="21"/>
 <circle cx="100" cy="100" r="89" fill="none" stroke="#102837" stroke-width="17"/>
@@ -390,6 +408,7 @@ names.forEach((name,i)=>{
  $('fleet').append(button)
 })
 function selectCar(i){
+ cancelJob()
  vehicle=i;sirenSwitch(false)
  $('chooseCar').textContent=signs[i]+' '+names[i]+' ▾'
  $('siren').hidden=!i
@@ -770,13 +789,14 @@ function showDispatch(){
 function dispatch(site){
  if(dispatchMenu.open)dispatchMenu.close()
  reset();steer=v=0;reverse=false;parked=true
- px=site.x;pz=site.z;heading=PI
+ px=site.x;pz=site.z;heading=site.type?PI:0
  power=true;refresh()
  selectCar(site.type)
- sirenSwitch(true)
- hint(site.name+'から '+names[site.type]+'で しゅつどう！')
+ changeObjective(0)
+ sirenSwitch(!!site.type)
+ $('hint').hidden=true
 }
-for(let site of stations){
+for(let site of [...stations,{type:0,name:'駐車場',kana:'ちゅうしゃじょう',ink:'#59678e',x:33.2,z:98}]){
  const btn=document.createElement('button')
  btn.style.background=site.ink
  btn.innerHTML='<span>'+signs[site.type]+'</span><b><small>'+site.kana+'</small>'+site.name+'</b><strong>'+names[site.type]+' ›</strong>'
@@ -788,6 +808,7 @@ $('cancelDispatch').onclick=()=>dispatchMenu.close()
 $('map').onclick=e=>{
  const r=$('map').getBoundingClientRect()
  const x=(e.clientX-r.left)*420/r.width-210,z=(e.clientY-r.top)*420/r.height-210
+ if(job&&Math.hypot(job.x-x,job.z-z)<32){hint(job.title);return}
  const site=stations.find(a=>Math.hypot(a.x-x,a.z-14-z)<38)
  if(site)dispatch(site)
  else showDispatch()
@@ -865,6 +886,7 @@ function drawMap(){
  }
  for(let lot of parkingLots)if(!lot.station)map.drawImage(signCanvas,lot.x+189,lot.z+189,42,42)
  for(const star of urbanStars)if(star.m.visible)map.drawImage(face,star.x+190,star.z+190,40,40)
+ mapObjective()
  map.save();map.translate(px+210,pz+210);map.rotate(heading)
  map.beginPath();map.moveTo(0,-21);map.lineTo(15,15);map.lineTo(0,10);map.lineTo(-15,15);map.closePath()
  map.lineWidth=5;map.strokeStyle='#112738';map.stroke();map.fillStyle='#ffbb38';map.fill();map.restore()
@@ -879,12 +901,14 @@ function restoreRoad(){
  reset();steer=v=0
 }
 $('backRoad').onclick=()=>{
+ if(working)return
  if(inTown)return restoreRoad()
  let path=cx>road(s)+gap(s)/2?z=>road(z)+gap(z):road
  cx=path(s)-1.8;coastAngle=Math.atan((path(s+1)-path(s-1))/2)
  reset();steer=v=0
 }
 $('townMode').onclick=()=>{
+ if(job){cancelJob();sirenSwitch(false)}
  inTown=!inTown;v=steer=0;reset();reverse=false
  village.visible=inTown;coastWorld.visible=!inTown
  $('map').hidden=$('dispatch').hidden=!inTown
@@ -930,7 +954,197 @@ function driveTown(dt){
   lot.bays.some(b=>Math.abs(px-b.x)<1.1&&Math.abs(pz-b.z)<1.65))
  if(stopped&&!parked)hint(reverse?'バック駐車完了':'駐車完了')
  parked=stopped
+ missionFrame(dt)
  drawMap()
+}
+</script><script>
+// Targets are in town coordinates. The destination and the prop can be a few metres apart.
+const jobs=[
+ [{x:40,z:70,icon:'📦',title:'学校に おとどけ',action:'📦 にもつを わたす',done:'学校に とどいたよ！'}],
+ [{x:-80,z:-72,icon:'🚧',title:'交差点の コーンをなおそう',action:'🚧 コーンを ならべる',done:'交差点が あんぜんになったよ！'}],
+ [{x:82,z:-4,icon:'🔥',title:'小屋の 火をけそう',action:'💦 ほうすい！',done:'火が きえたよ！'}],
+ [{x:-80,z:72,icon:'🧰',title:'救急バッグを むかえにいこう',action:'🧰 バッグを のせる'},
+  {x:-120,z:114,icon:'🏥',title:'病院に バッグをとどけよう',action:'🏥 バッグを わたす',done:'病院に とどいたよ！'}]
+]
+let job=null,stage=0,working=0,waterSound
+const props=new T.Group(),flames=new T.Group(),dropsGroup=new T.Group()
+village.add(props,flames,dropsGroup)
+function prop(group,k,c,x,y,z,w,h,d,lit=false){
+ const m=new T.Mesh(geom[k],lit?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c}))
+ m.position.set(x,y,z);m.scale.set(w,h,d);group.add(m);return m
+}
+const shed=new T.Group()
+village.add(shed)
+prop(shed,0,0xbe804e,94,1.5,-8,6,3,5)
+prop(shed,0,0x684336,94,3.2,-8,6.6,.42,5.6)
+prop(shed,0,0x5e382b,90.95,1.1,-8,.15,2.2,1.8)
+const fireX=90.5,fireZ=-7
+flames.position.set(fireX,0,fireZ)
+for(let i=0;i<16;i++){
+ let a=i*2.4,r=1.9*Math.sqrt(i/16)
+ prop(flames,1,[0xff6726,0xffc328,0xff4622,0xff9d1e][i%4],r*sin(a),2,r*cos(a),.85,4,.85,true)
+}
+for(let i=0;i<6;i++)prop(flames,3,0x797780,0,5,0,1,1,1)
+for(let i=0;i<80;i++)prop(dropsGroup,3,i%3?0x4ad8ff:0xe5ffff,0,0,0,.13,.13,.13,true)
+const streamGeometry=new T.BufferGeometry()
+const streamPoints=new T.BufferAttribute(new Float32Array(33*3),3)
+streamGeometry.setAttribute('position',streamPoints)
+const stream=new T.Line(streamGeometry,new T.LineBasicMaterial({color:0x86efff}))
+stream.frustumCulled=false;village.add(stream)
+const cones=[]
+const checkpoints=jobs.map(()=>new T.Group())
+checkpoints.forEach(g=>props.add(g))
+for(let i=0;i<4;i++){
+ const c=new T.Group()
+ prop(c,0,0x303947,0,.1,0,1,.18,1)
+ prop(c,1,0xff6216,0,.82,0,.48,1.6,.48)
+ prop(c,1,0xfff9e0,0,1.14,0,.316,1.02,.316)
+ prop(c,1,0xff6216,0,1.32,0,.216,.72,.216)
+ checkpoints[1].add(c);cones.push(c)
+}
+const boxProp=checkpoints[0],bag=checkpoints[3]
+prop(boxProp,0,0xffaf47,0,.7,0,1.7,1.4,1.6)
+prop(boxProp,0,0xee5247,0,.7,0,.24,1.42,1.62)
+prop(boxProp,0,0xee5247,0,.7,0,1.72,1.42,.24)
+prop(bag,0,0xe33c41,0,.74,0,2,1.45,1.2)
+prop(bag,0,0x273443,0,1.55,0,.84,.36,.28)
+for(const side of [-1,1]){
+ prop(bag,0,0xffffff,0,.76,side*.61,.22,.94,.04)
+ prop(bag,0,0xffffff,0,.76,side*.61,.94,.22,.04)
+}
+const ring=new T.Mesh(new T.RingGeometry(3.8,4.2,48),new T.MeshBasicMaterial({color:0xffdb46,side:T.DoubleSide}))
+ring.rotation.x=-PI/2;props.add(ring)
+const markerCanvas=document.createElement('canvas')
+markerCanvas.width=markerCanvas.height=128
+const ink=markerCanvas.getContext('2d'),markerTexture=new T.CanvasTexture(markerCanvas)
+markerTexture.colorSpace=T.SRGBColorSpace
+const marker=new T.Sprite(new T.SpriteMaterial({map:markerTexture,depthWrite:false}))
+props.add(marker)
+function changeObjective(step){
+ stage=step;job=jobs[vehicle][step];working=0
+ checkpoints.forEach((group,i)=>group.visible=i===vehicle)
+ props.visible=true;flames.visible=vehicle===2
+ if(flames.visible)flames.scale.setScalar(1)
+ ring.position.set(job.x,.124,job.z)
+ $('task').hidden=false;$('action').hidden=true
+ $('action').disabled=false;$('action').textContent=job.action
+ $('taskName').textContent=job.title
+ ink.clearRect(0,0,128,128);ink.fillStyle='#ffcd3a';ink.beginPath();ink.arc(64,64,62,0,PI*2);ink.fill()
+ ink.fillStyle='#123348';ink.beginPath();ink.arc(64,64,54,0,PI*2);ink.fill()
+ ink.textAlign='center';ink.textBaseline='middle';ink.font='78px system-ui';ink.fillText(job.icon,64,66)
+ markerTexture.needsUpdate=true
+}
+function cancelJob(){
+ job=null;working=0;stream.visible=false;document.body.classList.remove("atWork")
+ props.visible=flames.visible=dropsGroup.visible=false
+ $('task').hidden=$('action').hidden=true
+ if(waterSound){waterSound.stop();waterSound=null}
+}
+cancelJob()
+$('quitJob').onclick=()=>{cancelJob();sirenSwitch(false)}
+function mapObjective(){
+ if(!job)return
+ const x=210+job.x,z=210+job.z
+ map.save()
+ map.strokeStyle='#ffdf54';map.lineWidth=5;map.setLineDash([8,9])
+ map.beginPath();map.moveTo(px+210,pz+210);map.lineTo(x,z);map.stroke()
+ const r=31+3*sin(townTime*4)
+ map.drawImage(markerCanvas,x-r,z-r,2*r,2*r)
+ map.restore()
+}
+function waterHiss(){
+ if(!audio||mute)return
+ const buffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),data=buffer.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1
+ const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),volume=audio.createGain()
+ source.buffer=buffer;source.loop=true;filter.type='bandpass';filter.frequency.value=1750
+ volume.gain.value=.105
+ source.connect(filter).connect(volume).connect(audio.destination);source.start();waterSound=source
+}
+$('action').onclick=()=>{
+ if(!job||working||Math.hypot(px-job.x,pz-job.z)>15)return
+ reset();v=steer=0;reverse=false;working=.001;document.body.classList.add('atWork');sirenSwitch(false)
+ $('action').disabled=true;$('hint').hidden=true
+ if(vehicle===2)waterHiss()
+}
+function updateWater(progress){
+ dropsGroup.visible=true
+ const x=px+.78*sin(heading),z=pz-.78*cos(heading)
+ const reach=Math.min(1,working*1.7)
+ stream.visible=true
+ const arc=u=>2.63+(1.9-progress*1.6-2.63)*u+12*u*(1-u)
+ for(let i=0;i<=32;i++){
+  const u=i/32*reach
+  streamPoints.setXYZ(i,x+(fireX-x)*u,arc(u),z+(fireZ-z)*u)
+ }
+ streamPoints.needsUpdate=true
+ dropsGroup.children.forEach((m,i)=>{
+  const u=(i/80+working*1.55)%1
+  m.visible=u<reach
+  const spread=.09+u*u*.58
+  m.position.set(x+(fireX-x)*u+spread*sin(i*34),arc(u)+spread*cos(i*17),z+(fireZ-z)*u+spread*cos(i*3))
+ })
+ if(mute&&waterSound){waterSound.stop();waterSound=null}
+}
+function missionCamera(){
+ const fx=vehicle===2?fireX:job.x,fz=vehicle===2?fireZ:job.z
+ const dx=fx-px,dz=fz-pz,d=Math.hypot(dx,dz)
+ const ux=d>.1?dx/d:1,uz=d>.1?dz/d:0
+ const mx=(px+fx)/2,mz=(pz+fz)/2
+ const dist=Math.max(10,(d+8)*1.04/Math.min(1.4,cam.aspect))
+ const side=vehicle===2?(ux<0?-1:1):1
+ cam.position.set(mx-uz*dist*side-ux*4,7+dist*.28,mz+ux*dist*side-uz*4)
+ cam.lookAt(mx,1.7,mz);sky.position.copy(cam.position)
+}
+function missionFrame(dt){
+ if(!job)return
+ const d=Math.hypot(px-job.x,pz-job.z)
+ const duration=vehicle===2?4:1.65
+ const p=Math.min(1,working/duration)
+ const a=Math.atan2(job.x-px,pz-job.z)-heading
+ $('taskDir').style.transform='rotate('+a+'rad)'
+ $('taskDist').textContent=Math.round(d)+' m'
+ $('action').hidden=d>15
+ ring.visible=!working;marker.visible=!working&&d>12
+ marker.position.set(job.x,4.3+.3*sin(townTime*3),job.z)
+ marker.scale.setScalar(Math.max(2.3,Math.min(10,d*.105)))
+ if(vehicle===2){
+  flames.children.forEach((m,i)=>{
+   if(i<16){
+    m.scale.y=3.5+sin(townTime*6+i*3)+1.4*cos(i*4);m.position.y=m.scale.y/2
+    m.rotation.z=sin(townTime*4+i)*.18
+   }else{
+    let k=(townTime*.56+i/6)%1
+    m.position.set(k*1.8,3.7+5*k,sin(i*5));m.scale.setScalar(.55+1.05*sin(k*PI))
+   }
+  })
+  if(working){updateWater(p);flames.scale.setScalar(Math.min(1,(1-p)*1.2))}
+ }
+ if(vehicle===1)cones.forEach((c,i)=>{
+  const k=Math.min(1,Math.max(0,p*2-i*.29))
+  c.position.set(job.x-2.4+i*1.6,.1+.42*(1-k)+sin(k*PI),job.z-5*k)
+  c.rotation.z=(1-k)*PI*.42
+ })
+ if(vehicle===0||vehicle===3){
+  const item=vehicle===0?boxProp:bag
+  const k=vehicle===0||stage?p:1-p
+  item.visible=!!working||k===1
+  item.position.set(px+(job.x-px)*k,2*(1-k)+sin(k*PI)*2+.1,pz+(job.z-pz)*k)
+ }
+ if(!working)return
+ working+=dt
+ $('action').textContent=(vehicle===2?'💦 ほうすい中 ':'⭐ ')+Math.floor(p*100)+'%'
+ if(p<1)return
+ document.body.classList.remove("atWork")
+ if(!job.done){
+  changeObjective(stage+1);sirenSwitch(true);hint('バッグを のせたよ！ 病院へいこう');return
+ }
+ const result=job.done
+ cancelJob()
+ totalStars+=3;$('score').textContent=totalStars
+ hint(result+'　★ +3')
+ melody([523,659,784,1047,1319])
+ for(const f of [.22,.78])burst(innerWidth*f,innerHeight*.39,false,22)
 }
 </script><script>
 let reverse=false,brakeHold=0
@@ -1095,7 +1309,7 @@ function renderViews(t,braking){
  const x=inTown?px:cx,z=inTown?pz:-s,h=inTown?heading:coastAngle
  const dx=sin(h),dz=-cos(h)
  player.visible=false
- if(t-mirrorTime>=50){
+ if(!working&&t-mirrorTime>=50){
   rearCam.position.set(x-dx*1.92,1.54,z-dz*1.92)
   rearCam.lookAt(x-dx*10,.51,z-dz*10)
   renderer.setRenderTarget(mirrorTarget)
@@ -1103,7 +1317,7 @@ function renderViews(t,braking){
   renderer.setRenderTarget(null)
   mirrorTime=t
  }
- if(chase){
+ if(chase||working){
   fleet.forEach((g,i)=>g.visible=vehicle===i)
   for(const {bulb,side,type} of beacons){
    if(type===vehicle)bulb.material.color.setHex(siren&&((t%800<400)===(side>0))?0xff8471:0xbb0f23)
@@ -1119,7 +1333,9 @@ function renderViews(t,braking){
   cam.lookAt(x+dx*1.45,.12,z+dz*1.45)
   sky.position.copy(cam.position)
  }
+ if(working)missionCamera()
  renderer.render(scene,cam)
+ if(working)return
  const {left,bottom,width,height}=frameRect
  renderer.setViewport(left,innerHeight-bottom,width,height)
  renderer.autoClear=false
@@ -1231,7 +1447,7 @@ function loop(t){
 let dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t
 let y=keys.ArrowUp?1:keys.ArrowDown?-1:ay,x=keys.ArrowRight?1:keys.ArrowLeft?-1:ax
 if(split&&pedals.size)y=[...pedals.values()].includes('brake')?-1:1
-if(garage.open||dispatchMenu.open)x=y=0
+if(garage.open||dispatchMenu.open||working)x=y=0
 driveSpeed(dt,y)
 if(v>0&&power&&$('hint').textContent.includes('出発'))$('hint').hidden=true
 steer=x
